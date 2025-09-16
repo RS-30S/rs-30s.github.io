@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Интерфейс PC-30С</title>
+  <style>
+    :root {
+      --primary-color: #D1C529;
+      --secondary-color: #333;
+      --background-color: #f5f5f5;
+      --card-bg: #fff;
+      --text-color: #333;
+      --border-radius: 10px;
+      --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding: 20px;
+      background-color: var(--background-color);
+      color: var(--text-color);
+      line-height: 1.6;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      height: 40px;
+      width: auto;
+      margin-right: 15px;
+    }
+
+    h1 {
+      color: var(--secondary-color);
+      font-size: 1.8rem;
+      margin: 0;
+      flex-grow: 1;
+    }
+
+    h2 {
+      margin: 15px 0;
+      color: var(--secondary-color);
+      font-size: 1.3rem;
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 5px;
+    }
+
+    .block {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      margin-bottom: 25px;
+    }
+
+    .data-row {
+      display: flex;
+      align-items: center;
+      margin: 12px 0;
+      min-height: 36px;
+    }
+
+    .data-label {
+      font-weight: 500;
+      color: var(--secondary-color);
+      min-width: 180px;
+      margin-right: 15px;
+      max-width: 50%;
+      flex-shrink: 1;
+
+    }
+
+    .data-value {
+      font-weight: bold;
+      font-size: 1.1em;
+      flex-grow: 1;
+           /* text-align: right; */
+    }
+
+    .temperature-value {
+      color: var(--primary-color);
+      font-size: 1.2em;
+    }
+
+    .highlight-error {
+      color: red;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    input:disabled {
+      background-color: #f9f9f9;
+      color: #666;
+    }
+
+    .flex-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .flex-column {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .checkbox-container {
+      display: flex;
+      align-items: center;
+      margin: 10px 0;
+    }
+
+    .checkbox-container input {
+      margin-right: 10px;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: #333;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #c0b522;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .coordinates-container {
+      display: flex;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .coordinate-field {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .coordinate-field label {
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+      color: #666;
+    }
+
+    .send-button {
+      display: none;
+      margin-top: 10px;
+      width: auto;
+      padding: 8px 15px;
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .logo {
+        margin-bottom: 15px;
+      }
+
+      h1 {
+        font-size: 1.5rem;
+      }
+
+      .flex-container {
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .block {
+        padding: 15px;
+      }
+
+      .data-label {
+        min-width: 140px;
+      }
+
+      .coordinates-container {
+        flex-direction: column;
+      }
+    }
+
+    /* @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 1.3rem;
+      }
+
+      h2 {
+        font-size: 1.1rem;
+      }
+
+      .data-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .data-label {
+        margin-bottom: 5px;
+      }
+
+      input[type="text"],
+      input[type="number"] {
+        width: 100%;
+      }
+
+    } */
+
+    .indicator-panel {
+      display: flex;
+      justify-content: space-between;
+      background-color: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 15px 20px;
+      margin-bottom: 25px;
+      max-width: 400px;
+    }
+
+    .indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 50px;
+    }
+
+    .led {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #ccc;
+      /* off */
+      margin-bottom: 6px;
+      transition: background-color 0.3s ease;
+    }
+
+    .led.on {
+      background-color: #03724b;
+      /* on */
+    }
+
+    .icon {
+      font-size: 18px;
+      color: var(--secondary-color);
+    }
+
+    .power-icon {
+      width: 23px;
+      height: 23px;
+      color: var(--secondary-color);
+      /* или конкретный цвет, если нужно */
+    }
+  </style>
+  <script>
+    function updateTemperature(value) {
+      document.getElementById('temperature-value').textContent = value.toFixed(1) + ' °C';
+    }
+
+    function toggleManualInput(checkbox) {
+      const lat = document.getElementById('latitude');
+      const lon = document.getElementById('longitude');
+      const sendBtn = document.getElementById('send-coordinates-btn');
+      const enabled = checkbox.checked;
+
+      lat.disabled = !enabled;
+      lon.disabled = !enabled;
+      sendBtn.style.display = enabled ? 'block' : 'none';
+
+      fetch('/set?manual=' + (enabled ? '1' : '0'))
+        .catch(error => console.error('Ошибка соединения:', error));
+    }
+
+    function sendLatLon() {
+      const lat = document.getElementById('latitude').value;
+      const lon = document.getElementById('longitude').value;
+
+      fetch(`/set?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`)
+        .then(() => alert('Координаты успешно отправлены'))
+        .catch(error => console.error('Ошибка при отправке координат:', error));
+    }
+
+    function fetchData() {
+		fetch("/cgi-bin/data")
+        .then(response => response.json())
+        .then(data => {
+          document.getElementById('power-led').classList.toggle('on', data.Power);
+          document.getElementById('signal-led').classList.toggle('on', data.Sputnic);
+          document.getElementById('net-led').classList.toggle('on', data.Net);
+          document.getElementById('upload-led').classList.toggle('on', data.Upload);
+          document.getElementById('download-led').classList.toggle('on', data.Download);
+
+		  document.getElementById('rx-tx').textContent = `${data.Rx.toFixed(1)} / ${data.RxMax.toFixed(1)}`;
+		  document.getElementById('tx-txmax').textContent = `${data.Tx.toFixed(1)} / ${data.TxMax.toFixed(1)}`;
+          document.getElementById('modem-state').textContent = parseModemState(data.State);
+          document.getElementById('cluster-code').textContent = data.Cluster;
+          document.getElementById('cluster-req-code').textContent = data.ClusterModem;
+          document.getElementById('temperature-value').textContent = data.Temp.toFixed(1) + ' °C';
+          // document.getElementById('polarization').textContent = data.Polarization === 0 ? 'B' : 'A';
+          document.getElementById('polarization').textContent = data.Polarization;
+          document.getElementById('gnss-status').textContent = parseGNSS(data.fixed);
+          document.getElementById('compass-status').textContent = parseCompass(data.Compass);
+          document.getElementById('pointing-status').textContent = parsePointing(data.StatePointing);
+
+          const clusterCodeElem = document.getElementById('cluster-code');
+          const clusterReqElem = document.getElementById('cluster-req-code');
+
+          clusterCodeElem.textContent = data.Cluster;
+          clusterReqElem.textContent = data.ClusterModem;
+
+
+          if (!document.getElementById('manualCheckbox').checked) {
+            document.getElementById('latitude').value = Number(data.Lat).toFixed(2);
+            document.getElementById('longitude').value = Number(data.Lon).toFixed(2);
+
+
+          }
+        })
+        .catch(err => console.error('Ошибка получения /data:', err));
+    }
+
+    function parseModemState(state) {
+      return ['Модем работает нормально ', 'Нет приема', 'Нет синхронизации', 'Нет связи со спутником ', ' Подключение... ', 'Модем загружается ' , ' Идет установка '][state] || 'Неизвестно';
+    }
+
+    function parseGNSS(fixed) {
+     return ['Получение данных', 'Данные получены', 'Ошибка получения. Введите координаты.', 'Ошибка'][fixed] || 'Неизвестно';
+    }
+
+    function parseCompass(compass) {
+      return ['--', 'Идет калибровка', 'Калибровка завершена', '', 'Ошибка'][compass] || 'Неизвестно';
+    }
+
+    function parsePointing(val) {
+      return [' - ', 'Идет наведение', 'Наведение завершено', 'Ошибка наведения'][val] || 'Неизвестно';
+    }
+
+    function confirmPointing() { // кнопка повторного навидения
+      const confirmed = confirm("Вы уверены, что хотите запустить наведение антенны?");
+      if (confirmed) {
+        fetch('/set?point=1')
+          .then(() => alert('Процесс наведения запущен'))
+          .catch(err => console.error('Ошибка при отправке команды:', err));
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateTemperature(0);
+      toggleManualInput(document.getElementById('manualCheckbox'));
+      fetchData();
+      setInterval(fetchData, 500);
+    });
+  </script>
+</head>
+
+<body>
+  <div class="header">
+    <svg class="logo" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg"
+      xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 173 45" enable-background="new 0 0 173 45"
+      xml:space="preserve">
+      <g>
+        <path fill="#D1C529" d="M0,14.5v16h4.8v-5.8h13.8V14.5H0L0,14.5z M4.8,18.9h9.3v1.4H4.8V18.9z" />
+        <polygon fill="#D1C529"
+          points="40.9,19.1 40.9,14.6 26.9,14.6 22,14.6 22,19.1 22,20.2 22,24.8 22,25.9 22,30.4 26.9,30.4 40.9,30.4 40.9,25.9 26.9,25.9 26.9,24.8 40.9,24.8 40.9,20.2 26.9,20.2 26.9,19.1 " />
+        <polygon fill="#D1C529"
+          points="63.2,30.5 63.2,28.3 63.2,26.1 63.2,14.5 58.3,14.5 58.3,26.1 56.1,26.1 56,14.6 51.2,14.6 51.2,26.1 48.9,26.1 48.9,14.5 44,14.5 44,26.1 44,28.3 44,30.5 " />
+        <polygon fill="#D1C529"
+          points="107.4,14.5 88.3,14.5 88.3,18.9 95.3,18.9 95.3,30.5 100.4,30.5 100.4,18.9 107.4,18.9 " />
+        <polygon fill="#D1C529"
+          points="124.3,14.4 124.3,20.1 115.3,20.1 115.3,14.4 110.4,14.4 110.4,30.6 115.3,30.6 115.3,24.9 124.3,24.9 124.3,30.6 129.1,30.6 129.1,14.4 " />
+        <path fill="#D1C529"
+          d="M168.2,14.4h-13.9v16.2H173V14.4L168.2,14.4L168.2,14.4z M159.1,19h9v1.3h-9V19z M159.1,24.8h9v1.3h-9V24.8 z" />
+        <polygon points="143.4,0 132.1,11.3 151.2,11.2 162.4,0 " />
+        <polygon points="132,33.7 120.7,45 140,45 151.2,33.7 " />
+        <polygon fill="#D1C529"
+          points="85.4,19.1 85.4,14.6 71.3,14.6 66.4,14.6 66.4,19.1 66.4,20.2 66.4,24.8 66.4,25.9 66.4,30.4 71.3,30.4 85.4,30.4 85.4,25.9 71.3,25.9 71.3,24.8 85.4,24.8 85.4,20.2 71.3,20.2 71.3,19.1 " />
+        <polygon fill="#D1C529"
+          points="151.2,19.1 151.2,14.6 137.2,14.6 132.2,14.6 132.2,19.1 132.2,20.2 132.2,24.8 132.2,25.9 132.2,30.4 137.2,30.4 151.2,30.4 151.2,25.9 137.2,25.9 137.2,24.8 151.2,24.8 151.2,20.2 137.2,20.2 137.2,19.1 " />
+      </g>
+    </svg>
+    <h1>Интерфейс PC-30С</h1>
+  </div>
+
+  <div class="flex-container">
+    <div class="flex-column">
+      <div class="block">
+        <h2>Навигация</h2>
+        <div class="data-row">
+          <span class="data-label">Компас:</span>
+          <span id="compass-status" class="data-value">--</span>
+        </div>
+        <div class="data-row">
+          <span class="data-label">ГНСС состояние:</span>
+          <span id="gnss-status" class="data-value">--</span>
+        </div>
+        <div class="data-row">
+          <span class="data-label">Координаты:</span>
+          <div class="coordinates-container">
+            <div class="coordinate-field">
+              <label for="latitude">Широта</label>
+              <input type="text" id="latitude" value="0.0" />
+            </div>
+            <div class="coordinate-field">
+              <label for="longitude">Долгота</label>
+              <input type="text" id="longitude" value="0.0" />
+            </div>
+            <button id="send-coordinates-btn" class="send-button" onclick="sendLatLon()">Отправить</button>
+          </div>
+        </div>
+        <div class="checkbox-container">
+          <input type="checkbox" id="manualCheckbox" onchange="toggleManualInput(this)" />
+          <label for="manualCheckbox">Ввод вручную</label>
+        </div>
+      </div>
+
+      <div class="block">
+        <h2>Наведение антенны</h2>
+        <div class="data-row">
+          <span class="data-label">Состояние:</span>
+          <span id="pointing-status" class="data-value">--</span>
+        </div>
+        <div class="data-row">
+          <button onclick="confirmPointing()">Запустить повторное навидение</button>
+        </div>
+      </div>
+    </div>
+    <div class="flex-column">
+      <div class="block">
+        <h2>Модем и РЧ кластер</h2>
+        <div class="indicator-panel">
+          <div class="indicator">
+            <div class="led on" id="power-led"></div>
+            <svg class="icon power-icon" viewBox="0 0 512 512" width="28" height="28" title="Питание">
+              <path
+                d="M256 0c17.7 0 32 14.3 32 32v160c0 17.7-14.3 32-32 32s-32-14.3-32-32V32c0-17.7 14.3-32 32-32zm0 512C114.6 512 0 397.4 0 256c0-77.5 35.5-146.8 91.2-192.9 13.6-11.2 33.6-9.3 44.8 4.3s9.3 33.6-4.3 44.8C84.7 147.4 48 198.9 48 256c0 114.9 93.1 208 208 208s208-93.1 208-208c0-57.1-36.7-108.6-83.7-144.8-13.6-11.2-15.5-31.2-4.3-44.8s31.2-15.5 44.8-4.3C476.5 109.2 512 178.5 512 256c0 141.4-114.6 256-256 256z"
+                fill="currentColor" />
+            </svg>
+          </div>
+          <div class="indicator">
+            <div class="led" id="signal-led"></div>
+            <span class="icon" title="Спутник">📡</span>
+          </div>
+          <div class="indicator">
+            <div class="led" id="net-led"></div>
+            <span class="icon" title="Связь">@</span>
+          </div>
+          <div class="indicator">
+            <div class="led" id="upload-led"></div>
+            <span class="icon" title="Передача">⬆</span>
+          </div>
+          <div class="indicator">
+            <div class="led" id="download-led"></div>
+            <span class="icon" title="Прием">⬇</span>
+          </div>
+        </div>
+
+        <div class="data-row">
+          <span class="data-label">Состояние модема:</span>
+          <span id="modem-state" class="data-value">--</span>
+        </div>
+        <div class="data-row">
+          <span class="data-label">Прием (Rx / Rx Max):</span>
+          <span id="rx-tx" class="data-value">-- / --</span>
+        </div>
+        <div class="data-row">
+          <span class="data-label">Передача (Tx / Tx Max):</span>
+          <span id="tx-txmax" class="data-value">-- / --</span>
+        </div>
+        <div class="data-row">
+          <span class="data-label">РЧ кластер на модеме:</span>
+          <span id="cluster-code" class="data-value">--</span>
+          <span class="data-label" style="display: none;">Требуемый код РЧ:</span>
+          <span id="cluster-req-code" style="display: none;" class="data-value">--</span>
+        </div>
+        <div class="data-row">
+          <span class="data-label">РЧ кластер / поляризация:</span>
+          <span id="polarization" class="data-value">--</span>
+        </div>
+        <div class="data-row" style="margin-top: -20px;">
+          <span class="data-label">(по месту положения )</span>
+        </div>
+      </div>
+
+
+      <div class="block">
+        <h2>Температура</h2>
+        <div class="data-row">
+          <span class="data-label">Температура:</span>
+          <span id="temperature-value" class="data-value temperature-value">-- °C</span>
+        </div>
+      </div>
+
+      <div class="block">
+        <button onclick="location.href='/update'">Обновить прошивку</button>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
